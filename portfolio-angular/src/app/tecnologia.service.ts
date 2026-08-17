@@ -13,7 +13,7 @@ export interface Tecnologia {
 @Injectable({ providedIn: 'root' })
 export class TecnologiaService {
   private http = inject(HttpClient);
-  private url = 'https://probable-space-winner-r49xpxw57pqpcx445-8000.app.github.dev/api/tecnologias.php';
+  private url = 'https://refactored-acorn-jj6gqg9prj4jfpwqj-8000.app.github.dev/api/tecnologias.php';
 
   listar(): Observable<Tecnologia[]> {
     return this.http.get<Tecnologia[]>(this.url);

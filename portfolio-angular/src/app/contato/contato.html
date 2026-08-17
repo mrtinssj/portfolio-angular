@@ -1,6 +1,10 @@
 <section class="contato">
   <p class="eyebrow">Fale comigo</p>
-  <h2 class="titulo">Entre em <span>contato</span></h2>
+
+  <h2 class="titulo">
+    Entre em <span>contato</span>
+  </h2>
+
   <p class="subtitulo">
     Tem alguma dúvida, proposta ou só quer trocar uma ideia?
     Preencha o formulário e entrarei em contato.
@@ -13,25 +17,93 @@
 
   <mat-divider></mat-divider>
 
-  <form class="form" [formGroup]="form" (ngSubmit)="enviar()">
+  <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+
     <mat-form-field appearance="outline">
       <mat-label>Seu nome</mat-label>
-      <input matInput formControlName="nome" placeholder="Como posso te chamar?" />
+
+      <input
+        matInput
+        formControlName="nome"
+        placeholder="Como posso te chamar?"
+      />
+
+      @if (form.controls.nome.touched && form.controls.nome.invalid) {
+        <mat-error>
+          @if (form.controls.nome.errors?.['required']) {
+            O nome é obrigatório.
+          } @else if (form.controls.nome.errors?.['minlength']) {
+            O nome deve ter pelo menos 3 caracteres.
+          }
+        </mat-error>
+      }
     </mat-form-field>
+
 
     <mat-form-field appearance="outline">
       <mat-label>Seu e-mail</mat-label>
-      <input matInput formControlName="email" type="email" placeholder="Para eu poder responder" />
+
+      <input
+        matInput
+        formControlName="email"
+        type="email"
+        placeholder="Para eu poder responder"
+      />
+
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <mat-error>
+          @if (form.controls.email.errors?.['required']) {
+            O e-mail é obrigatório.
+          } @else if (form.controls.email.errors?.['email']) {
+            Digite um e-mail válido.
+          }
+        </mat-error>
+      }
     </mat-form-field>
+
 
     <mat-form-field appearance="outline">
       <mat-label>Mensagem</mat-label>
-      <textarea matInput formControlName="mensagem" rows="5" placeholder="Escreva sua mensagem..."></textarea>
+
+      <textarea
+        matInput
+        formControlName="mensagem"
+        rows="5"
+        placeholder="Escreva sua mensagem..."
+      ></textarea>
+
+      @if (form.controls.mensagem.touched && form.controls.mensagem.invalid) {
+        <mat-error>
+          @if (form.controls.mensagem.errors?.['required']) {
+            A mensagem é obrigatória.
+          } @else if (form.controls.mensagem.errors?.['minlength']) {
+            A mensagem deve ter pelo menos 10 caracteres.
+          }
+        </mat-error>
+      }
     </mat-form-field>
 
-    <button mat-flat-button type="submit" class="btn-enviar">
+
+    <button
+      mat-flat-button
+      type="submit"
+      class="btn-enviar"
+      [disabled]="enviando"
+    >
       <mat-icon>send</mat-icon>
-      Enviar mensagem
+
+      {{ enviando ? 'Enviando...' : 'Enviar mensagem' }}
     </button>
+
   </form>
+
+
+  @if (sucesso) {
+    <p class="ok">{{ sucesso }}</p>
+  }
+
+  @if (erro) {
+    <p class="erro">{{ erro }}</p>
+  }
+
 </section>

@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ContatoService } from '../contato.service';
+
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,34 +10,68 @@ import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
   selector: 'app-contato',
+  standalone: true,
+
   imports: [
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatIconModule,
-    MatDividerModule,
+    MatDividerModule
   ],
+
   templateUrl: './contato.html',
   styleUrl: './contato.css',
 })
 export class Contato {
-  form: FormGroup;
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.group({
-      nome: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      mensagem: ['', Validators.required],
-    });
-  }
+  private fb = inject(FormBuilder);
+  private service = inject(ContatoService);
 
-  enviar() {
-    if (this.form.valid) {
-      const { nome, email, mensagem } = this.form.value;
-      const mailto = `mailto:martinss.joice2009@gmail.com?subject=Contato de ${nome}&body=${mensagem}%0A%0ADe: ${email}`;
-      window.location.href = mailto;
-      this.form.reset();
+  enviando = false;
+  sucesso = '';
+  erro = '';
+
+  form = this.fb.group({
+    nome: ['', [Validators.required, Validators.minLength(3)]],
+    email: ['', [Validators.required, Validators.email]],
+    mensagem: ['', [Validators.required, Validators.minLength(10)]],
+  });
+
+  onSubmit() {
+
+    this.sucesso = '';
+    this.erro = '';
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
+
+    this.enviando = true;
+
+    this.service.enviar({
+      nome: this.form.value.nome ?? '',
+      email: this.form.value.email ?? '',
+      mensagem: this.form.value.mensagem ?? ''
+    }).subscribe({
+
+      next: (resp) => {
+        console.log('RESPOSTA DA API:', resp);
+
+        this.sucesso = resp.mensagem;
+        this.form.reset();
+        this.enviando = false;
+      },
+
+      error: (erro) => {
+        console.error('ERRO DA API:', erro);
+
+        this.erro = 'Não foi possível enviar. Tente novamente.';
+        this.enviando = false;
+      },
+
+    });
   }
 }
