@@ -112,6 +112,121 @@ mariadb -u dwii_user -pdwii2026 < sql/setup.sql
 
 ---
 
+### 4. Testes da API (CRUD)
+
+Os quatro testes abaixo comprovam o funcionamento do back-end antes da integração com o front-end.
+
+#### GET — Listar projetos
+
+```bash
+curl -i http://localhost:8000/api/projetos.php
+```
+
+**Resposta:**
+
+```text
+HTTP/1.1 200 OK
+```
+
+#### POST — Criar projeto
+
+```bash
+curl -i -X POST http://localhost:8000/api/projetos.php \
+-H "Content-Type: application/json" \
+-d '{"nome":"Projeto de teste","ano":2026}'
+```
+
+**Resposta:**
+
+```text
+HTTP/1.1 201 Created
+```
+
+#### PUT — Atualizar projeto
+
+```bash
+curl -i -X PUT "http://localhost:8000/api/projetos.php?id=5" \
+-H "Content-Type: application/json" \
+-d '{"nome":"Projeto de teste (editado)","ano":2026}'
+```
+
+**Resposta:**
+
+```text
+HTTP/1.1 200 OK
+
+{"mensagem":"Projeto atualizado"}
+```
+
+#### DELETE — Excluir projeto
+
+```bash
+curl -i -X DELETE "http://localhost:8000/api/projetos.php?id=5"
+```
+
+**Resposta:**
+
+```text
+HTTP/1.1 204 No Content
+```
+
+O projeto foi removido com sucesso. Ao executar novamente o mesmo comando, a API retornou:
+
+```text
+HTTP/1.1 404 Not Found
+
+{"erro":"Projeto não encontrado"}
+```
+
+## 🎯 Autoavaliação
+
+**Conceito pretendido: B**
+
+* **R1 (API decide pelo verbo):** `api/projetos.php` linhas **35-57** (GET), **64-105** (POST), **112 em diante** (PUT) e bloco DELETE.
+* **R1 (erros 400/404/405):** `api/projetos.php` linhas **71-80** (POST com erro 400) e **114-123** (PUT sem ID com erro 400). Os demais tratamentos estão nos blocos de PUT, DELETE e método não permitido.
+* **R1 (pré-voo CORS):** `api/projetos.php` linhas **19-23**, onde o método `OPTIONS` recebe status `204`.
+* **R2 (tela de gestão pelo service):** `portfolio-angular/src/app/gestao/gestao.ts` — o componente utiliza `ProjetoService` para listar, criar, atualizar e excluir projetos.
+* **R2 (campo status):** `portfolio-angular/src/app/gestao/gestao.html` — campo `select` com as opções `Rascunho` e `Publicado`.
+* **R2 (status gravado na API):** `api/projetos.php` linhas **82-95** no POST e bloco UPDATE do PUT, onde o campo `status` é enviado ao banco.
+* **R2 (gestão mostra rascunhos e publicados):** `api/projetos.php` linhas **35-57**, pois o GET retorna o campo `status` e não filtra somente os publicados.
+* **R2 (página pública mostra somente publicados):** `portfolio-angular/src/app/projetos/projetos.ts` — filtro `p.status === 'publicado'`.
+* **R3 (lista atualiza sem F5):** `portfolio-angular/src/app/gestao/gestao.ts` — depois de salvar, chama `carregar()` novamente; depois de excluir, remove o projeto do array local.
+* **R4 (um endereço, quatro ações):** `README.md`, seção **"Um endereço, quatro ações"**.
+* **R4 (estratégia de atualização):** `README.md`, seção **"Estratégia de atualização da lista"**.
+* **R5 (execução do projeto):** `README.md`, seção **"Como rodar"**.
+
+### Um endereço, quatro ações
+
+A API utiliza o mesmo endereço para as operações porque o método HTTP define o que será feito. O `GET` consulta, o `POST` cria, o `PUT` atualiza e o `DELETE` remove um projeto.
+
+### Estratégia de atualização da lista
+
+Depois de criar ou editar um projeto, a lista é buscada novamente pela API para garantir que os dados exibidos estejam sincronizados com o banco. Depois de excluir, o item é removido diretamente do array local para atualizar a tela imediatamente e evitar uma requisição desnecessária.
+
+### 🎯 Conceito
+
+Considero que meu projeto alcança o conceito **B**, pois a API implementa as operações de CRUD, a tela de gestão permite criar, editar e excluir projetos, o status diferencia rascunhos de publicados e a página pública exibe somente projetos publicados. A lista também é atualizada sem necessidade de recarregar a página.
+
+
+---
+## API em Node (Aula 21)
+
+Uma segunda versão da API, em JavaScript, na pasta `api-node/`.
+O contrato de `GET /api/projetos` e o mesmo do `api/projetos.php`.
+
+Como rodar:
+
+    cd api-node
+
+    npm install
+
+    node server.js
+
+A API sobe em http://localhost:3000. Teste com:
+
+    curl -i http://localhost:3000/api/projetos
+
+---
 <div align="center">
   Feito por <strong>Joice Martins</strong>
 </div>
