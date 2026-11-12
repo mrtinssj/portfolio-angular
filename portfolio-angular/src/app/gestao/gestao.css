@@ -1,0 +1,280 @@
+.container {
+  height: 100vh;
+}
+
+/* Navbar */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  height: 60px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand {
+  font-size: 16px;
+  font-weight: 500;
+  color: #7F77DD;
+  text-decoration: none;
+}
+
+.brand span {
+  color: #222;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-link {
+  font-size: 14px;
+  color: #666;
+}
+
+.nav-link.ativo {
+  color: #7F77DD !important;
+  background: #EEEDFE !important;
+  font-weight: 500;
+}
+
+/* Botão hamburguer — só aparece no mobile */
+
+.menu-btn {
+  display: none;
+  margin-right: 8px;
+  color: #7F77DD;
+}
+
+/* Sidenav */
+
+.sidenav {
+  width: 260px;
+  padding: 0;
+}
+
+.sidenav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1rem 0.5rem;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 8px;
+}
+
+.brand-side {
+  font-size: 16px;
+  font-weight: 500;
+  color: #7F77DD;
+}
+
+.brand-side span {
+  color: #222;
+}
+
+.sidenav .ativo {
+  color: #7F77DD !important;
+  background: #EEEDFE !important;
+  border-radius: 8px;
+}
+
+main {
+  padding: 0;
+}
+
+/* =========================
+   ÁREA DE PROJETOS
+   ========================= */
+
+.projetos {
+  padding: 3rem 1.5rem 2rem;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #888;
+  margin: 0 0 0.5rem;
+}
+
+.titulo {
+  font-size: 32px;
+  font-weight: 500;
+  margin: 0 0 2rem;
+}
+
+.titulo span {
+  color: #7F77DD;
+}
+
+/* Formulário */
+
+.projetos form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 3rem;
+}
+
+.projetos label {
+  font-size: 14px;
+  color: #444;
+  margin-top: 8px;
+}
+
+.projetos input,
+.projetos textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.projetos input:focus,
+.projetos textarea:focus {
+  border-color: #7F77DD;
+}
+
+.projetos textarea {
+  resize: vertical;
+}
+
+/* Botões */
+
+.projetos button {
+  width: fit-content;
+  padding: 9px 16px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 8px;
+  background: #7F77DD;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.projetos button:hover {
+  opacity: 0.9;
+}
+
+.projetos button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mensagens de erro */
+
+.erro-campo {
+  color: #c0392b;
+  font-size: 13px;
+  margin: 2px 0 6px;
+}
+
+/* Grid dos projetos */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  transition: border-color 0.2s;
+}
+
+.card:hover {
+  border-color: #7F77DD;
+}
+
+.card-nome {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 12px 0 4px;
+}
+
+.card-desc {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.card-link {
+  color: #7F77DD;
+  width: fit-content;
+  padding-left: 0;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+
+.card-link:hover {
+  text-decoration: underline;
+}
+
+mat-chip {
+  background: #EEEDFE !important;
+  color: #3C3489 !important;
+  font-size: 12px;
+}
+
+/* Responsivo: mobile oculta links, mostra hamburguer */
+
+@media (max-width: 600px) {
+
+  .nav-links {
+    display: none;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+  }
+
+  .projetos {
+    padding: 2rem 1rem;
+  }
+
+  .titulo {
+    font-size: 26px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status {
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #f1f1f1;
+  color: #666;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.status.publicado {
+  background: #EEEDFE;
+  color: #3C3489;
+}

@@ -29,6 +29,14 @@ CREATE TABLE tecnologias (
   ano_criacao YEAR
 );
 
+CREATE TABLE IF NOT EXISTS contatos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  email VARCHAR(180) NOT NULL,
+  mensagem TEXT NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 3. DADOS — PROJETOS
 
 INSERT INTO projetos (nome, descricao, tecnologias, link_github, ano, status) VALUES

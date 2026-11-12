@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ContatoService } from '../contato.service';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -65,10 +66,15 @@ export class Contato {
         this.enviando = false;
       },
 
-      error: (erro) => {
-        console.error('ERRO DA API:', erro);
+      error: (err: HttpErrorResponse) => {
+        console.error('ERRO DA API:', err);
 
-        this.erro = 'Não foi possível enviar. Tente novamente.';
+        if (err.error?.erros && Array.isArray(err.error.erros)) {
+          this.erro = err.error.erros.join(' ');
+        } else {
+          this.erro = 'Não foi possível enviar, tente novamente.';
+        }
+
         this.enviando = false;
       },
 

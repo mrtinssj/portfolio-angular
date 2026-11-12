@@ -7,29 +7,42 @@ import { ProjetoService, Projeto } from '../projeto.service';
 
 @Component({
   selector: 'app-projetos',
-  imports: [MatCardModule, MatChipsModule, MatIconModule, MatButtonModule],
+  imports: [
+    MatCardModule,
+    MatChipsModule,
+    MatIconModule,
+    MatButtonModule
+  ],
   templateUrl: './projetos.html',
   styleUrl: './projetos.css',
 })
 export class Projetos implements OnInit {
+
   private service = inject(ProjetoService);
   private cdr = inject(ChangeDetectorRef);
+
   projetos: Projeto[] = [];
   carregando = true;
   erro = '';
 
   ngOnInit() {
     this.service.listar().subscribe({
+
       next: (lista) => {
-        this.projetos = lista;
+        this.projetos = lista.filter(
+          p => p.status === 'publicado'
+        );
+
         this.carregando = false;
         this.cdr.detectChanges();
       },
+
       error: (e) => {
         this.erro = 'Falha ao carregar os projetos.';
         this.carregando = false;
         this.cdr.detectChanges();
       }
+
     });
   }
 }

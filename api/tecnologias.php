@@ -5,7 +5,7 @@ header('Access-Control-Allow-Origin: *');
 
 require __DIR__ . '/../conexao.php';
 
-$sql      = "SELECT id, nome, categoria, descricao, ano_criacao FROM tecnologias WHERE status = 'ativo' ORDER BY categoria DESC, nome";
+$sql      = "SELECT id, nome, categoria, descricao, ano_criacao FROM tecnologias ORDER BY categoria DESC, nome";
 $tecnologias = $pdo->query($sql)->fetchAll();
 
 echo json_encode($tecnologias);

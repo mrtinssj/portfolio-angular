@@ -88,10 +88,9 @@
       mat-flat-button
       type="submit"
       class="btn-enviar"
-      [disabled]="enviando"
+      [disabled]="enviando || form.invalid"
     >
       <mat-icon>send</mat-icon>
-
       {{ enviando ? 'Enviando...' : 'Enviar mensagem' }}
     </button>
 
