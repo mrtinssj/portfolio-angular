@@ -2,11 +2,14 @@
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const app = express();
 const PORTA = 3000;
 app.use(cors());
 app.use(express.json());
+const SEGREDO = "joice"
 
 
 // O mesmo SELECT do api/projetos.php: só os publicados, do mais novo ao mais antigo
@@ -55,7 +58,7 @@ app.get('/api/tecnologias', async (req, res) => {
     }
 });
 
-app.post('/api/projetos', async (req, res) => {
+app.post('/api/projetos', autenticar, async (req, res) => {
   try {
     const dados = req.body;
     console.log(dados);
@@ -105,6 +108,41 @@ app.delete('/api/projetos/:id', async (req, res) => {
   }
 });
 
+app.post('/api/login', autenticar, async (req, res) => {
+  try {
+    const dados = req.body;
+    if (!dados || !dados.email || !dados.senha) {
+      return res.status(400).json({ erro: 'Informe email e senha' });
+    }
+    const [linhas] = await pool.execute('SELECT id, email, senha_hash FROM usuarios WHERE email = ?', [dados.email]);
+    const usuario = linhas[0];
+    if (!usuario) {
+      return res.status(401).json({ erro: 'Email ou senha invalidos' });
+    }
+    const confere = await bcrypt.compare(dados.senha, usuario.senha_hash);
+    if (!confere) {
+      return res.status(401).json({ erro: 'Email ou senha invalidos' });
+    }
+    const token = jwt.sign({ id: usuario.id, email: usuario.email }, SEGREDO, { expiresIn: '1h' });
+    res.json({ token });
+  } catch (erro) {
+    res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
+  }
+});
+
+function autenticar(req, res, next) {
+  const cabecalho = req.headers.authorization ?? '';
+  const token = cabecalho.replace('Bearer ', '');
+  if (!token) {
+    return res.status(401).json({ erro: 'Token ausente' });
+  }
+  try {
+    req.usuario = jwt.verify(token, SEGREDO);
+    next();
+  } catch (erro) {
+    return res.status(401).json({ erro: 'Token invalido ou expirado' });
+  }
+}
 
 app.listen(PORTA, () => {
     console.log('API no ar em http://localhost:' + PORTA);
