@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "mysql2": "^3.24.4"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "publicar": "vite build --base=/2026-DWII-portfolio-angular/ --outDir ../docs --emptyOutDir && cp ../docs/index.html ../docs/404.html"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

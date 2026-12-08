@@ -1,46 +1,24 @@
-import { useEffect, useState } from 'react';
-import API from './api.js';
+import { Route, Routes } from 'react-router-dom';
 import Cabecalho from './Cabecalho.jsx';
-import Contato from './Contato.jsx';
+import Gestao from './Gestao.jsx';
+import Inicio from './Inicio.jsx';
+import NaoEncontrada from './NaoEncontrada.jsx';
 import Rodape from './Rodape.jsx';
-import CardProjeto from './CardProjeto.jsx';
-import projetos from './projetos.js';
 
 function App() {
-  const [projetos, setProjetos] = useState([]);
-  
-  async function buscarProjetos(){
-    console.log('buscando projetos...');
-    const resposta = await fetch(API + '/api/projetos');
-    const dados = await resposta.json();
-    setProjetos(dados);
-  }
-
-  useEffect(() => {
-    buscarProjetos();
-  }, []);
-
   return (
     <>
-    <Cabecalho />
-    <main>
-      <h2>Projetos</h2>
-      <div className="cards">
-        {projetos.map((p) =>(
-          <CardProjeto
-            key={p.id}
-            nome={p.nome}
-            descricao={p.descricao}
-            tecnologias={p.tecnologias}
-            link_github={p.link_github}
-            ano={p.ano}
-          />
-        ))}
-      </div>
-      <Contato />
-    </main>
-    <Rodape />
+      <Cabecalho />
+      <main>
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/gestao" element={<Gestao />} />
+          <Route path="*" element={<NaoEncontrada />} />
+        </Routes>
+      </main>
+      <Rodape />
     </>
   );
 }
-export default App
+
+export default App;

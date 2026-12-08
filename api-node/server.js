@@ -108,7 +108,7 @@ app.delete('/api/projetos/:id', async (req, res) => {
   }
 });
 
-app.post('/api/login', autenticar, async (req, res) => {
+app.post('/api/login', async (req, res) => {
   try {
     const dados = req.body;
     if (!dados || !dados.email || !dados.senha) {
