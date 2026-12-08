@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "nome": "Noimann Imports",
+    "descricao": "Aplicativo para loja de importados desenvolvido para projeto escolar.",
+    "tecnologias": "Mobile, E-commerce",
+    "link_github": "https://github.com/mrtinssj/AppTemplate2026",
+    "ano": 2026
+  },
+  {
+    "id": 2,
+    "nome": "Agencia de Marketing",
+    "descricao": "Projeto da minha futura agencia focada em solucoes digitais.",
+    "tecnologias": "Marketing Digital, Web",
+    "link_github": "https://github.com/mrtinssj/agencia",
+    "ano": 2026
+  },
+  {
+    "id": 3,
+    "nome": "Projeto PHP",
+    "descricao": "Sistema desenvolvido no trimestre passado utilizando PHP e Banco de Dados.",
+    "tecnologias": "PHP, MariaDB, Backend",
+    "link_github": "https://github.com/mrtinssj/2026-DWII",
+    "ano": 2025
+  }
+]

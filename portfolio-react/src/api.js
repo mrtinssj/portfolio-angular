@@ -1,3 +1,3 @@
-const API = "https://refactored-acorn-jj6gqg9prj4jfpwqj-3000.app.github.dev/"
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export default API;

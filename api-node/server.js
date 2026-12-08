@@ -23,6 +23,16 @@ app.get('/api/projetos', async (req, res) => {
     }
 });
 
+// A gestão autenticada consulta projetos publicados e rascunhos.
+app.get('/api/projetos/todos', autenticar, async (req, res) => {
+  try {
+    const [projetos] = await pool.query('SELECT id, nome, descricao, tecnologias, link_github, ano, status FROM projetos ORDER BY ano DESC, id DESC');
+    res.json(projetos);
+  } catch (erro) {
+    res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
+  }
+});
+
 // Um projeto pelo id. O ? é o mesmo do prepare do PHP: o valor nunca entra na string SQL
 app.get('/api/projetos/:id', async (req, res) => {
     try {
@@ -76,7 +86,7 @@ app.post('/api/projetos', autenticar, async (req, res) => {
   }
 });
 
-app.put('/api/projetos/:id', async (req, res) => {
+app.put('/api/projetos/:id', autenticar, async (req, res) => {
   try {
     const dados = req.body;
     if (!dados || !dados.nome) {
@@ -96,7 +106,7 @@ app.put('/api/projetos/:id', async (req, res) => {
   }
 });
 
-app.delete('/api/projetos/:id', async (req, res) => {
+app.delete('/api/projetos/:id', autenticar, async (req, res) => {
   try {
     const [resultado] = await pool.execute('DELETE FROM projetos WHERE id = ?', [req.params.id]);
     if (resultado.affectedRows === 0) {
@@ -106,6 +116,34 @@ app.delete('/api/projetos/:id', async (req, res) => {
   } catch (erro) {
     res.status(500).json({ erro: 'Falha no servidor: ' + erro.message });
   }
+});
+
+// A escrita no catálogo exige o mesmo token da gestão de projetos.
+app.post('/api/tecnologias', autenticar, async (req, res) => {
+  try {
+    const dados = req.body;
+    if (!dados || !dados.nome) return res.status(400).json({ erro: 'Informe o nome da tecnologia' });
+    const [resultado] = await pool.execute('INSERT INTO tecnologias (nome, categoria, descricao, ano_criacao) VALUES (?, ?, ?, ?)', [dados.nome, dados.categoria ?? '', dados.descricao ?? '', dados.ano_criacao ?? new Date().getFullYear()]);
+    res.status(201).json({ id: resultado.insertId });
+  } catch (erro) { res.status(500).json({ erro: 'Falha no servidor: ' + erro.message }); }
+});
+
+app.put('/api/tecnologias/:id', autenticar, async (req, res) => {
+  try {
+    const dados = req.body;
+    if (!dados || !dados.nome) return res.status(400).json({ erro: 'Informe o nome da tecnologia' });
+    const [resultado] = await pool.execute('UPDATE tecnologias SET nome = ?, categoria = ?, descricao = ?, ano_criacao = ? WHERE id = ?', [dados.nome, dados.categoria ?? '', dados.descricao ?? '', dados.ano_criacao ?? new Date().getFullYear(), req.params.id]);
+    if (!resultado.affectedRows) return res.status(404).json({ erro: 'Tecnologia não encontrada' });
+    res.json({ mensagem: 'Tecnologia atualizada' });
+  } catch (erro) { res.status(500).json({ erro: 'Falha no servidor: ' + erro.message }); }
+});
+
+app.delete('/api/tecnologias/:id', autenticar, async (req, res) => {
+  try {
+    const [resultado] = await pool.execute('DELETE FROM tecnologias WHERE id = ?', [req.params.id]);
+    if (!resultado.affectedRows) return res.status(404).json({ erro: 'Tecnologia não encontrada' });
+    res.status(204).end();
+  } catch (erro) { res.status(500).json({ erro: 'Falha no servidor: ' + erro.message }); }
 });
 
 app.post('/api/login', async (req, res) => {
