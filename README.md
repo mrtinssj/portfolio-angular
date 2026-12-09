@@ -477,6 +477,10 @@ HTTP/1.1 204 No Content
 
 ```
 
+### Teste da gestão no site publicado
+
+Com a API ativa e a porta 3000 pública, foram testados no navegador o login, a listagem, o cadastro, a edição, a exclusão de um projeto temporário e a saída da gestão. A conta e o projeto de teste foram removidos. O ícone da aba usa o arquivo portfolio-react/public/joice.svg.
+
 ### Autoavaliação das entregas
 
 Conceito pretendido: A, sujeito à avaliação do professor. Evidências: API e autenticação em api-node/server.js e testes acima; telas e chamadas em portfolio-react/src/; publicação, arquivos de reserva e rota não encontrada na pasta docs/ e no site indicado.
