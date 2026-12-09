@@ -532,3 +532,5 @@ Em uma cópia isolada do front, usei uma API simulada que respondeu com listas v
 ### Autoavaliação das entregas
 
 Conceito pretendido: A, sujeito à avaliação do professor. Evidências: API e autenticação em api-node/server.js e testes acima; telas e chamadas em portfolio-react/src/; publicação, arquivos de reserva e rota não encontrada na pasta docs/ e no site indicado.
+
+Utilizei IA como apoio nas correções do código, nos testes e na organização do README.
