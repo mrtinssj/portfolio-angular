@@ -9,7 +9,7 @@ const app = express();
 const PORTA = 3000;
 app.use(cors());
 app.use(express.json());
-const SEGREDO = "joice"
+const SEGREDO = process.env.JWT_SECRET || require("crypto").randomBytes(32).toString("hex")
 
 
 // O mesmo SELECT do api/projetos.php: só os publicados, do mais novo ao mais antigo

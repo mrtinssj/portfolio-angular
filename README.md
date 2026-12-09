@@ -233,7 +233,7 @@ A API sobe em http://localhost:3000. Teste com:
 
 ### Aula 24: a tranca — API em Node
 
-As rotas públicas de consulta não exigem token. Escritas em projetos e tecnologias e a listagem completa de projetos exigem um JWT no cabeçalho Authorization. O token expira em 1 hora, limitando o tempo de uso caso seja exposto. Email inexistente e senha incorreta recebem a mesma mensagem, para não indicar quais emails estão cadastrados.
+As rotas públicas de consulta não exigem token. Escritas em projetos e tecnologias e a listagem completa de projetos exigem um JWT no cabeçalho Authorization. O token expira em 1 hora, limitando o tempo de uso caso seja exposto. A assinatura usa JWT_SECRET quando configurado no ambiente; caso contrário, a API gera uma chave aleatória ao iniciar, e os tokens anteriores deixam de valer após reinício. Email inexistente e senha incorreta recebem a mesma mensagem, para não indicar quais emails estão cadastrados.
 
 ### Como rodar a API e o front React
 
