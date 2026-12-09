@@ -477,6 +477,50 @@ HTTP/1.1 204 No Content
 
 ```
 
+### Rotas da API Node
+
+| Rota | Verbo | Precisa de token? |
+| --- | --- | --- |
+| /api/projetos | GET | Não |
+| /api/projetos/:id | GET | Não |
+| /api/projetos/todos | GET | Sim |
+| /api/projetos | POST | Sim |
+| /api/projetos/:id | PUT, DELETE | Sim |
+| /api/tecnologias | GET | Não |
+| /api/tecnologias | POST | Sim |
+| /api/tecnologias/:id | PUT, DELETE | Sim |
+
+### O que esta API ainda não faz
+
+- Não envia emails para recuperar senhas.
+- Não oferece endpoint para cadastro público de usuários; a criação é feita pelo script no terminal.
+
+Uma chave de assinatura escrita no servidor e publicada no GitHub pode ser lida e usada para fabricar tokens. Por isso ela não deve ir para produção. O GitHub Pages da Aula 29 entrega arquivos públicos e não é um lugar para guardar segredos; a chave deve permanecer no ambiente privado da API.
+
+### Segurança da gestão
+
+Esconder a tela não protege os dados, porque alguém pode enviar pedidos diretamente à API. Quem verifica o token e bloqueia pedidos sem autorização é o middleware da API.
+
+### Com a API e sem a API
+
+| Tela | Com a API | Sem a API |
+| --- | --- | --- |
+| Início | Projetos e tecnologias vindos do banco. | Projetos e tecnologias das cópias de reserva, com avisos. |
+| Gestão | Login e gestão de projetos com token. | Exibe aviso de que a API está indisponível; não é possível entrar ou salvar. |
+
+Um projeto novo aparece sem publicar de novo porque o navegador consulta os dados atuais da API. Uma alteração no CSS exige novo build e publicação porque o GitHub Pages entrega os arquivos estáticos gerados anteriormente.
+
+### DELETE sem token
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/projetos/999999
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
 ### Teste da gestão no site publicado
 
 Com a API ativa e a porta 3000 pública, foram testados no navegador o login, a listagem, o cadastro, a edição, a exclusão de um projeto temporário e a saída da gestão. A conta e o projeto de teste foram removidos. O ícone da aba usa o arquivo portfolio-react/public/joice.svg.
@@ -484,3 +528,5 @@ Com a API ativa e a porta 3000 pública, foram testados no navegador o login, a 
 ### Autoavaliação das entregas
 
 Conceito pretendido: A, sujeito à avaliação do professor. Evidências: API e autenticação em api-node/server.js e testes acima; telas e chamadas em portfolio-react/src/; publicação, arquivos de reserva e rota não encontrada na pasta docs/ e no site indicado.
+
+Usei IA para auxiliar na revisão do código, nos testes e na organização do README.
