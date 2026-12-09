@@ -94,7 +94,7 @@ Criação da API REST com PHP e MariaDB: banco de dados `dwii_db`, endpoints `/a
 
 ### 1. Criar o banco
 ```bash
-mariadb -u dwii_user -pdwii2026 < sql/setup.sql
+sudo mariadb < sql/setup.sql  # somente em banco novo: apaga dwii_db existente
 ```
 
 ### 2. Subir o servidor PHP
@@ -231,47 +231,252 @@ A API sobe em http://localhost:3000. Teste com:
   Feito por <strong>Joice Martins</strong>
 </div>
 
-### Aula 24: a tranca
+### Aula 24: a tranca — API em Node
 
-Quem escreve precisa de um token. Antes do primeiro uso, crie a tabela e o dono:
+As rotas públicas de consulta não exigem token. Escritas em projetos e tecnologias e a listagem completa de projetos exigem um JWT no cabeçalho Authorization. O token expira em 1 hora, limitando o tempo de uso caso seja exposto. Email inexistente e senha incorreta recebem a mesma mensagem, para não indicar quais emails estão cadastrados.
 
-    sudo mariadb dwii_db < sql/usuarios.sql
-    cd api-node
-    npm install
-    node criar-usuario.js dono@portfolio.dev portfolio2026
+### Como rodar a API e o front React
 
-Login e escrita com o token:
+1. Inicie o MariaDB: sudo service mariadb start. Para criar o banco do zero, execute sudo mariadb < sql/setup.sql a partir da raiz. **Atenção:** esse script apaga e recria dwii_db; não o execute se precisar preservar os dados existentes. Para criar a tabela de usuários quando ela ainda não existir, execute sudo mariadb dwii_db < sql/usuarios.sql.
+2. No terminal, instale as dependências da API e crie um usuário apenas se o email ainda não estiver cadastrado:
 
-    curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"dono@portfolio.dev","senha":"portfolio2026"}'
-    curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto com tranca","ano":2026}'
-    curl -i -X PUT http://localhost:3000/api/projetos/8 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Projeto com tranca (editado)","ano":2026}'
+```bash
+cd api-node
+npm install
+read -r -s -p "Digite a senha: " SENHA; echo
+node criar-usuario.js "seu-email@exemplo.com" "$SENHA"
+unset SENHA
+node server.js
+```
 
-    ### Aula 28: rotas, login e cadastro
-​
-O front tem dois enderecos: `/` (o Portfolio) e `/gestao` (a area de gestao). Quem troca a tela e o React Router.
-Na gestao, o login pede o token para a API (`POST /api/login`), guarda no navegador e manda no cabecalho
-`Authorization` quando cadastra um projeto (`POST /api/projetos`).
-​
-Para entrar, o usuario precisa existir no banco (Aula 24):
-​
-    cd api-node
-    node criar-usuario.js email senha
+3. No Codespaces, marque a porta 3000 como Public ao acessar a API de outro endereço. Copie a URL HTTPS da porta. Em portfolio-react/.env, configure VITE_API_URL=https://ENDERECO-DA-PORTA-3000 sem barra final; localmente use VITE_API_URL=http://localhost:3000. Não coloque credenciais nesse arquivo. O arquivo api.js lê VITE_API_URL. Após alterar o .env, reinicie o Vite e gere novamente a publicação quando necessário.
+4. Em outro terminal:
 
-    ### Aula 29: o Portfolio publicado
-​
-Site: https://mrtinssj.github.io/2026-DWII-portfolio-angular/
-​
-O front publicado mora no GitHub Pages, que serve a pasta `docs/` deste repositorio. A API e o banco continuam
-no Codespace: com o Codespace desligado, o site abre e avisa que nao conseguiu carregar os projetos.
-​
-Para publicar de novo depois de mudar o front:
-​
-    cd portfolio-react
-    npm run publicar
-    cd ..
-    git add docs portfolio-react
-    git commit -m "Publica o Portfolio"
-    git push
-​
-Antes de mostrar o site para alguem: abrir o Codespace, subir o banco e a API, e por a porta 3000 em Public
-(ela volta para Private quando o Codespace reinicia).
+```bash
+cd portfolio-react
+npm install
+npm run dev
+```
+
+Abra o endereço informado pelo Vite. O banco e a API precisam estar ligados para login e gestão.
+
+### Telas do React
+
+| Endereço ou tela | Conteúdo e pedido à API | Token |
+| --- | --- | --- |
+| / — Início | Projetos: GET /api/projetos; catálogo: GET /api/tecnologias. Na falha, usa projetos.json e tecnologias.json de public/. | Não |
+| /gestao — login | POST /api/login; o token recebido fica em localStorage. | Não no login |
+| /gestao — projetos | GET /api/projetos/todos; POST /api/projetos; PUT e DELETE /api/projetos/:id. | Sim, Bearer |
+| Endereço inexistente | Página não encontrada com link para voltar. | Não |
+
+Limites: o formulário de contato apenas apresenta os dados na tela, sem enviá-los; com a API indisponível não é possível entrar nem alterar projetos. A cópia de reserva é estática e pode ficar desatualizada até que os arquivos JSON sejam atualizados.
+
+### Aula 29: o portfólio publicado
+
+Site: https://mrtinssj.github.io/portfolio-angular/ . O GitHub Pages serve a pasta docs/; o React usa a base /portfolio-angular/. O arquivo docs/404.html permite abrir diretamente uma rota desconhecida e exibir a página não encontrada. O banco e a API precisam continuar ligados no Codespace para as funções online; com a API fora do ar, o Início avisa e apresenta os arquivos de reserva.
+
+Para gerar novamente após alterações no front:
+
+```bash
+cd portfolio-react
+npm run publicar
+cd ..
+git add portfolio-react docs
+git commit -m "Atualiza portfolio publicado"
+git push
+```
+
+### Testes das alterações e testes da tranca
+
+Testes executados no Codespace em 08/12/2026, com MariaDB e API ativos. Os comandos abaixo mostram a primeira linha e o corpo das respostas. Os registros e a conta temporária usados nos testes foram removidos ao final. O token foi omitido; o resultado 204 não possui corpo. A resposta de projetos da gestão foi omitida por poder conter rascunhos.
+
+### Listar projetos
+
+```bash
+curl -i http://localhost:3000/api/projetos
+```
+
+```http
+HTTP/1.1 200 OK
+[{"id":1,"nome":"Noimann Imports","descricao":"Aplicativo para loja de importados desenvolvido para projeto escolar.","tecnologias":"Mobile, E-commerce","link_github":"https://github.com/mrtinssj/AppTemplate2026","ano":2026},{"id":2,"nome":"Agencia de Marketing","descricao":"Projeto da minha futura agencia focada em solucoes digitais.","tecnologias":"Marketing Digital, Web","link_github":"https://github.com/mrtinssj/agencia","ano":2026},{"id":4,"nome":"Runora Template","descricao":"Interface de aplicativo exclusiva para Smartwatch.","tecnologias":"UI/UX, Smartwatch","link_github":"https://github.com/mrtinssj/RunoraTemplate","ano":2026},{"id":9,"nome":"Projeto de teste","descricao":"","tecnologias":"","link_github":"","ano":2026},{"id":10,"nome":"teste-projeto","descricao":"","tecnologias":"","link_github":"","ano":2026},{"id":11,"nome":"mais-um-teste","descricao":"","tecnologias":"","link_github":"","ano":2026},{"id":3,"nome":"Projeto PHP","descricao":"Sistema desenvolvido no trimestre passado utilizando PHP e Banco de Dados.","tecnologias":"PHP, MariaDB, Backend","link_github":"https://github.com/mrtinssj/2026-DWII","ano":2025}]
+```
+
+### Listar tecnologias
+
+```bash
+curl -i http://localhost:3000/api/tecnologias
+```
+
+```http
+HTTP/1.1 200 OK
+[{"id":2,"nome":"CSS","categoria":"Frontend","descricao":"Linguagem de estilos para apresentacao visual.","ano_criacao":1996},{"id":1,"nome":"HTML","categoria":"Frontend","descricao":"Linguagem de marcacao para estrutura de paginas.","ano_criacao":1993},{"id":3,"nome":"JavaScript","categoria":"Frontend","descricao":"Linguagem de programacao para o navegador.","ano_criacao":1995},{"id":6,"nome":"Git","categoria":"DevOps","descricao":"Sistema de controle de versao distribuido.","ano_criacao":2005},{"id":5,"nome":"MariaDB","categoria":"Banco de Dados","descricao":"SGBD relacional open-source.","ano_criacao":2009},{"id":4,"nome":"PHP","categoria":"Backend","descricao":"Linguagem server-side para web dinamica.","ano_criacao":1994}]
+```
+
+### Login sem campos
+
+```bash
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d "{}"
+```
+
+```http
+HTTP/1.1 400 Bad Request
+{"erro":"Informe email e senha"}
+```
+
+### Email inexistente
+
+```bash
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d "{\"email\":\"inexistente@example.invalid\",\"senha\":\"incorreta\"}"
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+{"erro":"Email ou senha invalidos"}
+```
+
+### Senha incorreta
+
+```bash
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d "{\"email\":\"teste-51612377510027@example.invalid\",\"senha\":\"incorreta\"}"
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+{"erro":"Email ou senha invalidos"}
+```
+
+### Login válido
+
+```bash
+curl -i -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d "{\"email\":\"teste-51612377510027@example.invalid\",\"senha\":\"<senha>\"}"
+```
+
+```http
+HTTP/1.1 200 OK
+{"token":"<token omitido>"}
+```
+
+### POST sem token
+
+```bash
+curl -i -X POST http://localhost:3000/api/projetos
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
+### Token inválido
+
+```bash
+curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer invalido" -H "Content-Type: application/json" -d "{}"
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+{"erro":"Token invalido ou expirado"}
+```
+
+### Projetos para gestão
+
+```bash
+curl -i -X GET http://localhost:3000/api/projetos/todos -H "Authorization: Bearer $TOKEN"
+```
+
+```http
+HTTP/1.1 200 OK
+<corpo omitido: pode conter rascunhos>
+```
+
+### Projetos para gestão sem token
+
+```bash
+curl -i -X GET http://localhost:3000/api/projetos/todos
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+{"erro":"Token ausente"}
+```
+
+### Criar projeto
+
+```bash
+curl -i -X POST http://localhost:3000/api/projetos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"nome\":\"Projeto temporário de teste\",\"descricao\":\"Registro de teste\",\"tecnologias\":\"React\",\"ano\":2026,\"link_github\":\"https://github.com/\"}"
+```
+
+```http
+HTTP/1.1 201 Created
+{"id":12}
+```
+
+### Consultar projeto
+
+```bash
+curl -i -X GET http://localhost:3000/api/projetos/12
+```
+
+```http
+HTTP/1.1 200 OK
+{"id":12,"nome":"Projeto temporário de teste","descricao":"Registro de teste","tecnologias":"React","link_github":"https://github.com/","ano":2026}
+```
+
+### Alterar projeto
+
+```bash
+curl -i -X PUT http://localhost:3000/api/projetos/12 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"nome\":\"Projeto temporário editado\",\"ano\":2026}"
+```
+
+```http
+HTTP/1.1 200 OK
+{"mensagem":"Projeto atualizado"}
+```
+
+### Excluir projeto
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/projetos/12 -H "Authorization: Bearer $TOKEN"
+```
+
+```http
+HTTP/1.1 204 No Content
+
+```
+
+### Criar tecnologia
+
+```bash
+curl -i -X POST http://localhost:3000/api/tecnologias -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"nome\":\"Tecnologia temporária de teste\",\"categoria\":\"Teste\",\"ano_criacao\":2026}"
+```
+
+```http
+HTTP/1.1 201 Created
+{"id":7}
+```
+
+### Alterar tecnologia
+
+```bash
+curl -i -X PUT http://localhost:3000/api/tecnologias/7 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "{\"nome\":\"Tecnologia temporária editada\"}"
+```
+
+```http
+HTTP/1.1 200 OK
+{"mensagem":"Tecnologia atualizada"}
+```
+
+### Excluir tecnologia
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/tecnologias/7 -H "Authorization: Bearer $TOKEN"
+```
+
+```http
+HTTP/1.1 204 No Content
+
+```
+
+### Autoavaliação das entregas
+
+Conceito pretendido: A, sujeito à avaliação do professor. Evidências: API e autenticação em api-node/server.js e testes acima; telas e chamadas em portfolio-react/src/; publicação, arquivos de reserva e rota não encontrada na pasta docs/ e no site indicado.
