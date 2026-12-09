@@ -525,6 +525,10 @@ HTTP/1.1 401 Unauthorized
 
 Com a API ativa e a porta 3000 pública, foram testados no navegador o login, a listagem, o cadastro, a edição, a exclusão de um projeto temporário e a saída da gestão. A conta e o projeto de teste foram removidos. O ícone da aba usa o arquivo portfolio-react/public/joice.svg.
 
+### Testes de lista vazia e sessão expirada
+
+Em uma cópia isolada do front, usei uma API simulada que respondeu com listas vazias: o Início exibiu “Nenhum projeto cadastrado” e o catálogo mostrou que não havia tecnologias. Também simulei uma resposta 401 ao salvar: a gestão voltou ao login com aviso de sessão expirada. Ao retornar à gestão, o login continuou sendo solicitado. Os dados reais não foram alterados.
+
 ### Autoavaliação das entregas
 
 Conceito pretendido: A, sujeito à avaliação do professor. Evidências: API e autenticação em api-node/server.js e testes acima; telas e chamadas em portfolio-react/src/; publicação, arquivos de reserva e rota não encontrada na pasta docs/ e no site indicado.
